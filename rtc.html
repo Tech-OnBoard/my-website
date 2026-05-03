@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RTC – Ramesh Tuition Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+  /* ── Variables ── */
+  :root {
+    --navy:   #07172E;
+    --blue:   #1346A0;
+    --sky:    #2563EB;
+    --gold:   #E9A825;
+    --cream:  #F8F6F1;
+    --white:  #FFFFFF;
+    --text:   #1A2A44;
+    --muted:  #6B7A99;
+    --card-bg:#EEF3FF;
+    --radius: 18px;
+    --shadow: 0 8px 40px rgba(19,70,160,.13);
+    --transition: .35s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--white); overflow-x: hidden; }
+  img  { max-width: 100%; display: block; }
+  a    { text-decoration: none; color: inherit; }
+  ul   { list-style: none; }
+
+  /* ── Utility ── */
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .section-label {
+    display: inline-block;
+    font-size: .78rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--sky); margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 700;
+    line-height: 1.18; color: var(--navy);
+  }
+  .section-title span { color: var(--sky); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    padding: 0 24px;
+    background: rgba(7,23,46,.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+    transition: var(--transition);
+  }
+  nav.scrolled { background: rgba(7,23,46,.98); }
+  .nav-brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .nav-logo {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--sky), var(--gold));
+    display: grid; place-items: center;
+    font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 900;
+    color: var(--white);
+  }
+  .nav-name { color: var(--white); font-weight: 600; font-size: 1.05rem; line-height: 1.2; }
+  .nav-name span { display: block; font-size: .72rem; font-weight: 400; color: var(--gold); letter-spacing: .08em; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: rgba(255,255,255,.78); font-size: .93rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--navy); font-weight: 600; font-size: .9rem;
+    padding: 9px 22px; border-radius: 8px; transition: var(--transition);
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(233,168,37,.4); }
+  .hamburger { display: none; cursor: pointer; padding: 6px; background: none; border: none; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); margin: 5px 0; transition: var(--transition); border-radius: 2px; }
+  .mobile-menu {
+    display: none; position: fixed; top: 68px; left: 0; right: 0; z-index: 998;
+    background: var(--navy); padding: 24px;
+    flex-direction: column; gap: 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { color: rgba(255,255,255,.85); font-size: 1.05rem; font-weight: 500; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center;
+    background:
+      linear-gradient(to bottom right, rgba(7,23,46,.88) 0%, rgba(19,70,160,.72) 100%),
+      url('https://images.unsplash.com/photo-1577896851231-70ef18881754?w=1600&q=80') center/cover no-repeat;
+    padding: 120px 24px 80px;
+    position: relative; overflow: hidden;
+  }
+  #hero::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background: radial-gradient(ellipse at 80% 50%, rgba(37,99,235,.22) 0%, transparent 65%);
+  }
+  .hero-inner { max-width: 760px; animation: fadeUp .9s both; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+    color: var(--white); font-size: .83rem; font-weight: 500; letter-spacing: .06em;
+    padding: 7px 16px; border-radius: 40px; margin-bottom: 28px; backdrop-filter: blur(6px);
+  }
+  .hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 900; line-height: 1.13;
+    color: var(--white); margin-bottom: 24px;
+  }
+  .hero-title span { color: var(--gold); font-style: italic; }
+  .hero-sub {
+    font-size: 1.12rem; color: rgba(255,255,255,.8); line-height: 1.7;
+    max-width: 580px; margin-bottom: 40px;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--navy); font-weight: 700; font-size: 1rem;
+    padding: 15px 36px; border-radius: 10px; border: none; cursor: pointer;
+    transition: var(--transition); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(233,168,37,.45); }
+  .btn-outline {
+    background: transparent; color: var(--white); font-weight: 600; font-size: 1rem;
+    padding: 15px 36px; border-radius: 10px; border: 2px solid rgba(255,255,255,.35);
+    cursor: pointer; transition: var(--transition);
+  }
+  .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,.08); }
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 56px; flex-wrap: wrap;
+  }
+  .stat-item .stat-num {
+    font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900;
+    color: var(--gold); line-height: 1;
+  }
+  .stat-item .stat-label { font-size: .85rem; color: rgba(255,255,255,.65); margin-top: 4px; }
+
+  /* ── ABOUT ── */
+  #about {
+    padding: 100px 24px;
+    background: var(--cream);
+  }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+    max-width: 1160px; margin: 0 auto;
+  }
+  .about-img-wrap {
+    position: relative; border-radius: 24px; overflow: hidden;
+  }
+  .about-img-wrap img { width: 100%; height: 440px; object-fit: cover; border-radius: 24px; }
+  .about-img-badge {
+    position: absolute; bottom: 28px; left: 28px;
+    background: var(--white); padding: 14px 20px; border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.15);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .about-img-badge .icon-circle {
+    width: 44px; height: 44px; background: linear-gradient(135deg,var(--sky),var(--blue));
+    border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem;
+  }
+  .about-img-badge .badge-text strong { display: block; font-size: 1.25rem; color: var(--navy); }
+  .about-img-badge .badge-text span { font-size: .8rem; color: var(--muted); }
+  .about-content p { font-size: 1.05rem; color: #374151; line-height: 1.78; margin-top: 20px; }
+  .about-pills {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px;
+  }
+  .pill {
+    background: var(--white); border: 1.5px solid #D1D9F0;
+    padding: 8px 18px; border-radius: 40px; font-size: .88rem; font-weight: 500;
+    color: var(--blue); transition: var(--transition);
+  }
+  .pill:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
+  .about-values { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+  .value-card {
+    background: var(--white); border-radius: 14px; padding: 20px;
+    box-shadow: 0 4px 20px rgba(19,70,160,.07);
+    display: flex; gap: 14px; align-items: flex-start; transition: var(--transition);
+  }
+  .value-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .value-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .value-card h4 { font-size: .95rem; font-weight: 600; margin-bottom: 4px; }
+  .value-card p { font-size: .82rem; color: var(--muted); }
+
+  /* ── COURSES ── */
+  #courses {
+    padding: 100px 24px;
+    background: var(--white);
+  }
+  #courses .head { text-align: center; margin-bottom: 56px; }
+  .courses-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 28px; max-width: 1160px; margin: 0 auto;
+  }
+  .course-card {
+    background: var(--white); border-radius: var(--radius);
+    border: 1.5px solid #E5EAF8; overflow: hidden;
+    transition: var(--transition); position: relative;
+  }
+  .course-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); border-color: #C7D4F8; }
+  .course-header {
+    padding: 28px 28px 20px;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--navy) 100%);
+    position: relative; overflow: hidden;
+  }
+  .course-header::before {
+    content:''; position: absolute; right: -24px; top: -24px;
+    width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(255,255,255,.08);
+  }
+  .course-badge {
+    background: var(--gold); color: var(--navy); font-size: .78rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 12px;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .course-header h3 { color: var(--white); font-size: 1.4rem; font-weight: 700; }
+  .course-header p { color: rgba(255,255,255,.7); font-size: .88rem; margin-top: 6px; }
+  .course-body { padding: 24px 28px 28px; }
+  .subject-list { margin: 0; }
+  .subject-list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #EEF0F8;
+    font-size: .93rem; color: var(--text);
+  }
+  .subject-list li:last-child { border-bottom: none; }
+  .subject-list li::before {
+    content:''; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--sky); flex-shrink: 0;
+  }
+  .course-footer {
+    padding: 0 28px 28px;
+  }
+  .enroll-btn {
+    width: 100%; background: linear-gradient(135deg,var(--sky),var(--blue));
+    color: var(--white); font-weight: 600; font-size: .92rem;
+    padding: 13px; border-radius: 10px; border: none; cursor: pointer;
+    transition: var(--transition); letter-spacing: .03em;
+  }
+  .enroll-btn:hover { opacity: .88; transform: translateY(-2px); }
+
+  /* ── RESULTS ── */
+  #results {
+    padding: 100px 24px;
+    background: linear-gradient(160deg, #07172E 0%, #1346A0 100%);
+    position: relative; overflow: hidden;
+  }
+  #results::before {
+    content:''; position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  #results .head { text-align: center; margin-bottom: 56px; }
+  #results .section-label { color: var(--gold); }
+  #results .section-title { color: var(--white); }
+  .results-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px; max-width: 1160px; margin: 0 auto;
+  }
+  .result-card {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13);
+    border-radius: var(--radius); padding: 32px 24px; text-align: center;
+    backdrop-filter: blur(8px); transition: var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .result-card::after {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width: 110px; height: 110px; border-radius: 50%;
+    background: rgba(233,168,37,.08);
+  }
+  .result-card:hover { transform: translateY(-8px); background: rgba(255,255,255,.12); }
+  .result-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #F97316);
+    margin: 0 auto 16px; display: grid; place-items: center;
+    font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--white);
+  }
+  .result-name { color: var(--white); font-weight: 600; font-size: 1rem; }
+  .result-class { color: rgba(255,255,255,.55); font-size: .82rem; margin-top: 3px; }
+  .result-score {
+    font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 900;
+    color: var(--gold); margin: 16px 0 4px; line-height: 1;
+  }
+  .result-label { color: rgba(255,255,255,.6); font-size: .8rem; }
+  .result-subject {
+    display: inline-block; margin-top: 12px;
+    background: rgba(233,168,37,.18); color: var(--gold);
+    font-size: .78rem; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+  }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials {
+    padding: 100px 24px;
+    background: var(--cream);
+  }
+  #testimonials .head { text-align: center; margin-bottom: 56px; }
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 28px; max-width: 1160px; margin: 0 auto;
+  }
+  .testi-card {
+    background: var(--white); border-radius: var(--radius); padding: 36px;
+    box-shadow: 0 4px 28px rgba(19,70,160,.08); position: relative;
+    transition: var(--transition);
+  }
+  .testi-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .testi-quote {
+    font-size: 4rem; line-height: 1; color: var(--sky); opacity: .18;
+    font-family: 'Playfair Display', serif; font-weight: 900;
+    position: absolute; top: 20px; right: 28px;
+  }
+  .stars { color: var(--gold); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 16px; }
+  .testi-text { font-size: 1rem; color: #4B5563; line-height: 1.75; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+  .testi-avatar {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: linear-gradient(135deg,var(--blue),var(--sky));
+    display: grid; place-items: center; font-weight: 700; color: var(--white); font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .testi-author-name { font-weight: 600; font-size: .95rem; color: var(--navy); }
+  .testi-author-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── GALLERY ── */
+  #gallery {
+    padding: 100px 24px;
+    background: var(--white);
+  }
+  #gallery .head { text-align: center; margin-bottom: 56px; }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 240px);
+    gap: 16px; max-width: 1160px; margin: 0 auto;
+  }
+  .gallery-item {
+    border-radius: 16px; overflow: hidden; position: relative; cursor: zoom-in;
+  }
+  .gallery-item:first-child { grid-column: span 2; }
+  .gallery-item img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .55s cubic-bezier(.4,0,.2,1);
+  }
+  .gallery-item:hover img { transform: scale(1.07); }
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(7,23,46,.6) 0%, transparent 60%);
+    opacity: 0; transition: var(--transition);
+    display: flex; align-items: flex-end; padding: 20px;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-overlay span { color: var(--white); font-size: .9rem; font-weight: 500; }
+
+  /* ── CONTACT ── */
+  #contact {
+    padding: 100px 24px;
+    background: var(--cream);
+  }
+  #contact .head { text-align: center; margin-bottom: 56px; }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1.3fr; gap: 48px; align-items: start;
+    max-width: 1160px; margin: 0 auto;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 24px; }
+  .info-card {
+    background: var(--white); border-radius: 16px; padding: 24px;
+    display: flex; gap: 16px; align-items: flex-start;
+    box-shadow: 0 4px 20px rgba(19,70,160,.07); transition: var(--transition);
+  }
+  .info-card:hover { transform: translateX(6px); }
+  .info-icon {
+    width: 48px; height: 48px; background: linear-gradient(135deg,var(--sky),var(--blue));
+    border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; flex-shrink: 0;
+  }
+  .info-card h4 { font-size: .9rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .info-card p { font-size: .92rem; color: var(--muted); line-height: 1.5; }
+  .info-card a { color: var(--sky); }
+  .contact-map { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .contact-map iframe { width: 100%; height: 420px; border: none; display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy); padding: 60px 24px 32px;
+    color: rgba(255,255,255,.65);
+  }
+  .footer-inner { max-width: 1160px; margin: 0 auto; }
+  .footer-top {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 48px;
+    padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .footer-brand .nav-name { font-size: 1.15rem; color: var(--white); margin-top: 10px; }
+  .footer-brand p { font-size: .88rem; margin-top: 12px; line-height: 1.7; max-width: 300px; }
+  .footer-col h5 { color: var(--white); font-weight: 600; margin-bottom: 16px; font-size: .95rem; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul li a { font-size: .88rem; transition: color .2s; }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    padding-top: 28px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; font-size: .83rem;
+  }
+  .footer-bottom span { color: var(--gold); }
+
+  /* ── WhatsApp Float ── */
+  .whatsapp-float {
+    position: fixed; bottom: 28px; right: 28px; z-index: 900;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: #25D366; display: grid; place-items: center;
+    box-shadow: 0 8px 28px rgba(37,211,102,.45);
+    transition: var(--transition); animation: pulse 2.5s infinite;
+  }
+  .whatsapp-float:hover { transform: scale(1.12); }
+  .whatsapp-float svg { width: 30px; height: 30px; fill: var(--white); }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(36px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 8px 28px rgba(37,211,102,.45); }
+    50%      { box-shadow: 0 8px 40px rgba(37,211,102,.75); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(32px); transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .about-img-wrap { order: -1; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 680px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: block; }
+    .hero-stats { gap: 24px; }
+    .footer-top { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item:first-child { grid-column: span 1; }
+    .gallery-item { height: 220px; }
+    .about-values { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div class="nav-name">
+      Ramesh Tuition Centre
+      <span>Excellence in Education</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#courses">Courses</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Enroll Now</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about">About</a>
+  <a href="#courses">Courses</a>
+  <a href="#results">Results</a>
+  <a href="#testimonials">Reviews</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span> Trusted by 500+ Students</div>
+    <h1 class="hero-title">
+      Build Strong Foundations<br>for a <span>Bright Future</span>
+    </h1>
+    <p class="hero-sub">
+      At RTC Ramesh Tuition Centre, we blend conceptual clarity with consistent practice — delivering outstanding results in Maths &amp; Science for Classes 6 through 12.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">
+        Enroll Now
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#courses" class="btn-outline">Explore Courses</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Students Taught</div></div>
+      <div class="stat-item"><div class="stat-num">15+</div><div class="stat-label">Years Experience</div></div>
+      <div class="stat-item"><div class="stat-num">95%</div><div class="stat-label">Score Improvement</div></div>
+      <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Dedication</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-img-wrap reveal">
+      <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&q=80" alt="Classroom" />
+      <div class="about-img-badge">
+        <div class="icon-circle">🏆</div>
+        <div class="badge-text">
+          <strong>15+ Years</strong>
+          <span>of Teaching Excellence</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-content reveal">
+      <span class="section-label">Who We Are</span>
+      <h2 class="section-title">Teaching That <span>Transforms</span> Lives</h2>
+      <p>
+        RTC Ramesh Tuition Centre was founded with a single vision — to give every student the personalized attention they deserve. Our highly experienced faculty specializes in making complex concepts simple, building genuine understanding rather than rote learning.
+      </p>
+      <p>
+        We maintain a disciplined yet nurturing environment where students are encouraged to ask questions, solve problems independently, and develop a love for learning that lasts a lifetime.
+      </p>
+      <div class="about-pills">
+        <span class="pill">Small Batch Sizes</span>
+        <span class="pill">Concept-Based Learning</span>
+        <span class="pill">Doubt Clearing Sessions</span>
+        <span class="pill">Regular Tests</span>
+        <span class="pill">Parent Updates</span>
+      </div>
+      <div class="about-values">
+        <div class="value-card">
+          <div class="value-icon">📚</div>
+          <div>
+            <h4>Structured Curriculum</h4>
+            <p>Aligned with school &amp; board patterns</p>
+          </div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">🎯</div>
+          <div>
+            <h4>Result Focused</h4>
+            <p>Track record of top scores</p>
+          </div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">🤝</div>
+          <div>
+            <h4>Strict Discipline</h4>
+            <p>Punctuality &amp; commitment valued</p>
+          </div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">💡</div>
+          <div>
+            <h4>Expert Faculty</h4>
+            <p>Experienced &amp; caring teachers</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section id="courses">
+  <div class="head reveal">
+    <span class="section-label">What We Offer</span>
+    <h2 class="section-title">Our <span>Courses</span></h2>
+    <p style="color:var(--muted);margin-top:12px;font-size:1rem;">Comprehensive coaching designed for every stage of your academic journey.</p>
+  </div>
+  <div class="courses-grid">
+    <div class="course-card reveal">
+      <div class="course-header">
+        <div class="course-badge">Classes 6 – 8</div>
+        <h3>Foundation Batch</h3>
+        <p>Build the core that supports everything ahead</p>
+      </div>
+      <div class="course-body">
+        <ul class="subject-list">
+          <li>Mathematics — Number Systems, Algebra, Geometry</li>
+          <li>Science — Physics, Chemistry, Biology Basics</li>
+          <li>Weekly Tests &amp; Progress Reports</li>
+          <li>Doubt-Clearing Sessions (Twice a Week)</li>
+          <li>Study Material Provided</li>
+        </ul>
+      </div>
+      <div class="course-footer">
+        <button class="enroll-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Enroll Now →</button>
+      </div>
+    </div>
+    <div class="course-card reveal">
+      <div class="course-header">
+        <div class="course-badge">Classes 9 – 10</div>
+        <h3>Board Prep Batch</h3>
+        <p>Excel in your board exams with confidence</p>
+      </div>
+      <div class="course-body">
+        <ul class="subject-list">
+          <li>Mathematics — Real Numbers, Trigonometry, Statistics</li>
+          <li>Science — Physics, Chemistry &amp; Biology</li>
+          <li>Previous Year Papers Practice</li>
+          <li>Mock Exams &amp; Score Analysis</li>
+          <li>Full Board Syllabus Coverage</li>
+        </ul>
+      </div>
+      <div class="course-footer">
+        <button class="enroll-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Enroll Now →</button>
+      </div>
+    </div>
+    <div class="course-card reveal">
+      <div class="course-header">
+        <div class="course-badge">Classes 11 – 12</div>
+        <h3>Senior Batch</h3>
+        <p>Master advanced concepts for boards &amp; beyond</p>
+      </div>
+      <div class="course-body">
+        <ul class="subject-list">
+          <li>Mathematics — Calculus, Vectors, Probability</li>
+          <li>Physics — Mechanics, Electrostatics, Optics</li>
+          <li>Chemistry — Organic, Inorganic, Physical</li>
+          <li>JEE / NEET Foundation Concepts</li>
+          <li>Intensive Revision &amp; Test Series</li>
+        </ul>
+      </div>
+      <div class="course-footer">
+        <button class="enroll-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Enroll Now →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="head reveal">
+    <span class="section-label">Our Pride</span>
+    <h2 class="section-title">Student <span style="color:var(--gold)">Results</span></h2>
+    <p style="color:rgba(255,255,255,.6);margin-top:12px;font-size:1rem;">Our students consistently score in the top percentile across all boards.</p>
+  </div>
+  <div class="results-grid">
+    <div class="result-card reveal">
+      <div class="result-avatar">A</div>
+      <div class="result-name">Arun S.</div>
+      <div class="result-class">Class 10 · CBSE</div>
+      <div class="result-score">98%</div>
+      <div class="result-label">Overall Score</div>
+      <div class="result-subject">Mathematics: 100/100</div>
+    </div>
+    <div class="result-card reveal">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#7C3AED,#2563EB)">P</div>
+      <div class="result-name">Priya R.</div>
+      <div class="result-class">Class 12 · State Board</div>
+      <div class="result-score">96%</div>
+      <div class="result-label">Overall Score</div>
+      <div class="result-subject">Science: 195/200</div>
+    </div>
+    <div class="result-card reveal">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#059669,#0891B2)">K</div>
+      <div class="result-name">Karthik M.</div>
+      <div class="result-class">Class 10 · State Board</div>
+      <div class="result-score">95%</div>
+      <div class="result-label">Overall Score</div>
+      <div class="result-subject">Physics: 97/100</div>
+    </div>
+    <div class="result-card reveal">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#DC2626,#EA580C)">S</div>
+      <div class="result-name">Sneha T.</div>
+      <div class="result-class">Class 12 · CBSE</div>
+      <div class="result-score">97%</div>
+      <div class="result-label">Overall Score</div>
+      <div class="result-subject">Chemistry: 98/100</div>
+    </div>
+    <div class="result-card reveal">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#D97706,#F59E0B)">V</div>
+      <div class="result-name">Vijay N.</div>
+      <div class="result-class">Class 9 · CBSE</div>
+      <div class="result-score">94%</div>
+      <div class="result-label">Overall Score</div>
+      <div class="result-subject">Maths: 96/100</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="head reveal">
+    <span class="section-label">What They Say</span>
+    <h2 class="section-title">Student <span>Reviews</span></h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-quote">"</div>
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">
+        Ramesh sir's way of teaching Mathematics changed everything for me. I used to fear the subject, but now I actually enjoy solving problems. My board score jumped from 72% to 95% in just one year!
+      </p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div>
+          <div class="testi-author-name">Arun Selvam</div>
+          <div class="testi-author-sub">Class 10, CBSE Student</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-quote">"</div>
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">
+        The Science sessions at RTC are incredibly detailed yet easy to understand. The doubt-clearing classes are a lifesaver before exams. I scored 96% and I owe a lot of it to this centre.
+      </p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:linear-gradient(135deg,#7C3AED,#2563EB)">P</div>
+        <div>
+          <div class="testi-author-name">Priya Ramesh</div>
+          <div class="testi-author-sub">Class 12, State Board</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-quote">"</div>
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">
+        My son has improved tremendously since joining RTC. The teachers are patient, thorough, and genuinely invested in each student's growth. Best decision we made for his education!
+      </p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:linear-gradient(135deg,#059669,#0891B2)">M</div>
+        <div>
+          <div class="testi-author-name">Mrs. Meena Karthik</div>
+          <div class="testi-author-sub">Parent of Class 8 Student</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="head reveal">
+    <span class="section-label">Our Centre</span>
+    <h2 class="section-title">Life at <span>RTC</span></h2>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&q=80" alt="Classroom" />
+      <div class="gallery-overlay"><span>📚 Classroom Sessions</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&q=80" alt="Students" />
+      <div class="gallery-overlay"><span>🎓 Focused Learning</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80" alt="Study" />
+      <div class="gallery-overlay"><span>✏️ Group Study</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=600&q=80" alt="Board" />
+      <div class="gallery-overlay"><span>🔬 Science Lab</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=600&q=80" alt="Awards" />
+      <div class="gallery-overlay"><span>🏆 Achievement Day</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="head reveal">
+    <span class="section-label">Find Us</span>
+    <h2 class="section-title">Get In <span>Touch</span></h2>
+    <p style="color:var(--muted);margin-top:12px;font-size:1rem;">We'd love to help your child succeed. Reach out today!</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <div class="info-card">
+        <div class="info-icon">📞</div>
+        <div>
+          <h4>Phone Number</h4>
+          <p><a href="tel:+919XXXXXXXXX">+91 9X-XXXX-XXXX</a><br /><a href="tel:+919XXXXXXXXX">+91 9X-XXXX-XXXX</a></p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">📍</div>
+        <div>
+          <h4>Centre Address</h4>
+          <p>No. XX, [Street Name],<br />[Area], [City] – [PIN CODE],<br />Tamil Nadu, India</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🕐</div>
+        <div>
+          <h4>Class Timings</h4>
+          <p>Morning: 7:00 AM – 9:00 AM<br />Evening: 5:00 PM – 8:00 PM<br />Sunday: Special Doubt Sessions</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">✉️</div>
+        <div>
+          <h4>Email</h4>
+          <p><a href="mailto:rtcramesh@email.com">rtcramesh@email.com</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="contact-map reveal">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d497699.99974588476!2d80.04898973964068!3d13.047663035559072!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a5265ea4f7d3361%3A0x6e61a70b6863d433!2sChennai%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        title="RTC Location Map">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-brand">
+          <div class="nav-logo">R</div>
+          <div class="nav-name">
+            Ramesh Tuition Centre
+            <span>Excellence in Education</span>
+          </div>
+        </div>
+        <p>Shaping young minds with quality education, discipline, and a passion for learning since 2009.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#courses">Courses</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#testimonials">Reviews</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Courses</h5>
+        <ul>
+          <li><a href="#courses">Classes 6 – 8 (Foundation)</a></li>
+          <li><a href="#courses">Classes 9 – 10 (Board Prep)</a></li>
+          <li><a href="#courses">Classes 11 – 12 (Senior)</a></li>
+          <li><a href="#courses">Mathematics</a></li>
+          <li><a href="#courses">Science (Phy/Chem/Bio)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2025 <span>RTC Ramesh Tuition Centre</span>. All Rights Reserved.</div>
+      <div>Made with ❤️ for Education</div>
+    </div>
+  </div>
+</footer>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/919XXXXXXXXX" class="whatsapp-float" target="_blank" rel="noopener" title="Chat on WhatsApp">
+  <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 2C8.268 2 2 8.268 2 16c0 2.822.77 5.458 2.107 7.715L2 30l6.496-2.077A13.93 13.93 0 0 0 16 30c7.732 0 14-6.268 14-14S23.732 2 16 2zm0 25.2a11.16 11.16 0 0 1-5.702-1.563l-.408-.243-4.232 1.354 1.302-4.107-.266-.422A11.16 11.16 0 0 1 4.8 16C4.8 9.814 9.814 4.8 16 4.8S27.2 9.814 27.2 16 22.186 27.2 16 27.2zm6.12-8.338c-.336-.168-1.988-.981-2.297-1.093-.308-.112-.533-.168-.757.168-.224.336-.868 1.093-1.065 1.317-.196.224-.392.252-.728.084-.336-.168-1.417-.522-2.7-1.665-1.0-.895-1.674-2.0-1.87-2.337-.196-.336-.02-.518.148-.685.152-.15.336-.392.504-.588.168-.196.224-.336.336-.56.112-.224.056-.42-.028-.588s-.757-1.828-1.037-2.504c-.272-.656-.55-.567-.757-.578l-.644-.012c-.224 0-.588.084-.896.42-.308.336-1.177 1.149-1.177 2.8 0 1.652 1.205 3.248 1.373 3.472.168.224 2.37 3.619 5.742 5.073.803.347 1.429.554 1.918.71.806.256 1.54.22 2.12.133.647-.097 1.988-.813 2.268-1.597.28-.784.28-1.457.196-1.597-.084-.14-.308-.224-.644-.392z"/>
+  </svg>
+</a>
+
+<script>
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Hamburger toggle
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('in'), 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger sibling reveals
+  document.querySelectorAll('.courses-grid, .results-grid, .testi-grid, .about-values').forEach(grid => {
+    grid.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = `${i * 90}ms`;
+    });
+  });
+
+  // Counter animation for hero stats
+  function animateCount(el, target, suffix='') {
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.round(current) + suffix;
+      if (current >= target) clearInterval(timer);
+    }, 20);
+  }
+  const statNums = document.querySelectorAll('.stat-num');
+  const heroObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      const targets = [500, 15, 95, 100];
+      const suffixes = ['+', '+', '%', '%'];
+      statNums.forEach((el, i) => animateCount(el, targets[i], suffixes[i]));
+      heroObserver.disconnect();
+    }
+  }, { threshold: 0.5 });
+  if (statNums.length) heroObserver.observe(statNums[0].closest('#hero'));
+
+  // Result score counter
+  const resultScores = document.querySelectorAll('.result-score');
+  const resultObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      resultScores.forEach(el => {
+        const target = parseInt(el.textContent);
+        animateCount(el, target, '%');
+      });
+      resultObserver.disconnect();
+    }
+  }, { threshold: 0.3 });
+  if (resultScores.length) resultObserver.observe(resultScores[0].closest('#results'));
+</script>
+</body>
+</html>
